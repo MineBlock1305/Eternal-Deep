@@ -209,7 +209,7 @@ class MainGame(arcade.View):
         """Обновляет анимацию игрока"""
         direction = self.character_face_direction
 
-        print(self.player.change_x, self.player.change_y)
+        # print(self.player.change_x, self.player.change_y) ОТЛАДОЧНЫЙ КОД
 
         # Анимация стояния
         if abs(self.player.change_x) <= 0.5 and abs(self.player.change_y) <= 0.5:
