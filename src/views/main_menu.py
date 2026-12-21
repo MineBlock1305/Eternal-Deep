@@ -1,6 +1,8 @@
 import arcade
 import math
 from src.core.constants import *
+from src.views.game import MainGame
+from pyglet.graphics import Batch
 
 
 class MainMenu(arcade.View):
@@ -8,10 +10,6 @@ class MainMenu(arcade.View):
         arcade.set_background_color(arcade.color.BLACK)
         self.time = 0.0
         self.all_sprites = arcade.SpriteList()
-
-        self.cursor_default = load_pixel_cursor("assets/textures/gui/cursor_arrow.png", scale=3, hot_x=0, hot_y_from_top=0)
-        self.cursor_hand = load_pixel_cursor("assets/textures/gui/cursor_hand.png", scale=3, hot_x=5, hot_y_from_top=0)
-        self.window.set_mouse_cursor(self.cursor_default)
 
         logo_texture = arcade.load_texture("assets/textures/gui/logo.png")
         self.logo = arcade.Sprite(
@@ -34,6 +32,32 @@ class MainMenu(arcade.View):
         self.start_btn_hovered = False
         self.all_sprites.append(self.start_button)
 
+        self.text_batch = Batch()
+
+        self.version_text = arcade.Text(
+            "v0.1 DEV",
+            x=SCREEN_WIDTH - 100,
+            y=SCREEN_HEIGHT // 2 + 150,
+            color=arcade.color.WHITE,
+            font_size=16,
+            font_name="CHAOS16",
+            anchor_x="right",
+            anchor_y="bottom",
+            batch=self.text_batch
+        )
+
+        self.disclaimer_text = arcade.Text(
+            "Дисклеймер: некоторые ассеты ВЗАИМСТВОВАНЫ, и будут заменены оригинальными после окончания разработки",
+            x=SCREEN_WIDTH // 2,
+            y=SCREEN_HEIGHT // 2 + 70,
+            color=arcade.color.WHITE,
+            font_size=16,
+            font_name="CHAOS16",
+            anchor_x="center",
+            anchor_y="center",
+            batch=self.text_batch
+        )
+
         self.background_texture = arcade.load_texture("assets/textures/gui/main_menu.png")
 
         self.menu_music = arcade.load_sound("assets/sounds/music/main_menu.mp3")
@@ -50,23 +74,23 @@ class MainMenu(arcade.View):
         self.clear()
         arcade.draw_texture_rect(self.background_texture, arcade.rect.XYWH(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2, SCREEN_WIDTH, SCREEN_HEIGHT))
         self.all_sprites.draw()
-
+        self.text_batch.draw()
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float):
         if self.start_button.collides_with_point((x, y)):
             self.start_button.texture = self.start_btn_hover
             if self.start_btn_hovered == False:
                 arcade.play_sound(self.hover_sound)
-                self.window.set_mouse_cursor(self.cursor_hand)
             self.start_btn_hovered = True
         else:
             self.start_button.texture = self.start_btn_normal
             self.start_btn_hovered = False
-            self.window.set_mouse_cursor(self.cursor_default)
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int):
         if button == arcade.MOUSE_BUTTON_LEFT and self.start_button.collides_with_point((x, y)):
-            pass
+            self.start_game()
 
-    def on_key_press(self, key, modifiers):
-        pass
+    def start_game(self):
+        """Начинает игру"""
+        game_view = MainGame()
+        self.window.show_view(game_view)
