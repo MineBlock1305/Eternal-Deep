@@ -3,13 +3,35 @@ import math
 from src.core.constants import *
 from src.views.game import MainGame
 from pyglet.graphics import Batch
-
+from arcade.gui import UIManager, UITextureButton, UILabel
+from arcade.gui.widgets.layout import UIAnchorLayout, UIBoxLayout
 
 class MainMenu(arcade.View):
     def on_show_view(self):
         arcade.set_background_color(arcade.color.BLACK)
         self.time = 0.0
         self.all_sprites = arcade.SpriteList()
+
+        self.manager = UIManager()
+        self.manager.enable()
+
+        self.disclaimer_anchor = UIAnchorLayout(x=SCREEN_WIDTH // 2,
+                                                y=SCREEN_HEIGHT // 2 + 70,
+                                                size_hint=None)
+        self.version_anchor = UIAnchorLayout(x=SCREEN_WIDTH - 100,
+                                             y=SCREEN_HEIGHT // 2 + 150,
+                                             size_hint=None)
+
+        self.buttons_anchor = UIAnchorLayout(x=SCREEN_WIDTH // 2,
+                                             y=SCREEN_HEIGHT // 2 - 100,
+                                            size_hint=None)
+        self.buttons_layout = UIBoxLayout(vertical=False, space_between=10)
+
+        self.setup_widgets()
+        self.manager.add(self.disclaimer_anchor)
+        self.manager.add(self.version_anchor)
+        self.buttons_anchor.add(self.buttons_layout)
+        self.manager.add(self.buttons_anchor)
 
         logo_texture = arcade.load_texture("assets/textures/gui/logo.png")
         self.logo = arcade.Sprite(
@@ -20,43 +42,7 @@ class MainMenu(arcade.View):
         )
         self.all_sprites.append(self.logo)
 
-        self.start_btn_normal = arcade.load_texture("assets/textures/gui/start_button.png", hit_box_algorithm=arcade.hitbox.algo_bounding_box)
-        self.start_btn_hover = arcade.load_texture("assets/textures/gui/start_button_hover.png", hit_box_algorithm=arcade.hitbox.algo_bounding_box)
-
-        self.start_button = arcade.Sprite(
-            self.start_btn_normal,
-            scale=5,
-            center_x=SCREEN_WIDTH // 2,
-            center_y=SCREEN_HEIGHT // 2 - min(100, 200),
-        )
         self.start_btn_hovered = False
-        self.all_sprites.append(self.start_button)
-
-        self.text_batch = Batch()
-
-        self.version_text = arcade.Text(
-            "v0.1 DEV",
-            x=SCREEN_WIDTH - 100,
-            y=SCREEN_HEIGHT // 2 + 150,
-            color=arcade.color.WHITE,
-            font_size=16,
-            font_name="CHAOS16",
-            anchor_x="right",
-            anchor_y="bottom",
-            batch=self.text_batch
-        )
-
-        self.disclaimer_text = arcade.Text(
-            "Дисклеймер: некоторые ассеты ВЗАИМСТВОВАНЫ, и будут заменены оригинальными после окончания разработки",
-            x=SCREEN_WIDTH // 2,
-            y=SCREEN_HEIGHT // 2 + 70,
-            color=arcade.color.WHITE,
-            font_size=16,
-            font_name="CHAOS16",
-            anchor_x="center",
-            anchor_y="center",
-            batch=self.text_batch
-        )
 
         self.background_texture = arcade.load_texture("assets/textures/gui/main_menu.png")
 
@@ -74,23 +60,34 @@ class MainMenu(arcade.View):
         self.clear()
         arcade.draw_texture_rect(self.background_texture, arcade.rect.XYWH(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2, SCREEN_WIDTH, SCREEN_HEIGHT))
         self.all_sprites.draw()
-        self.text_batch.draw()
-
-    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float):
-        if self.start_button.collides_with_point((x, y)):
-            self.start_button.texture = self.start_btn_hover
-            if self.start_btn_hovered == False:
-                arcade.play_sound(self.hover_sound)
-            self.start_btn_hovered = True
-        else:
-            self.start_button.texture = self.start_btn_normal
-            self.start_btn_hovered = False
-
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int):
-        if button == arcade.MOUSE_BUTTON_LEFT and self.start_button.collides_with_point((x, y)):
-            self.start_game()
+        self.manager.draw(pixelated=True)
 
     def start_game(self):
         """Начинает игру"""
         game_view = MainGame()
         self.window.show_view(game_view)
+
+    def setup_widgets(self):
+        disclaimer_label = UILabel(text="Дисклеймер: некоторые ассеты ВЗАИМСТВОВАНЫ, и будут заменены оригинальными после окончания разработки",
+                                   font_size=16,
+                                   font_name="CHAOS16",
+                                   text_color=arcade.color.WHITE,
+                                   width=300,
+                                   align="center")
+        self.disclaimer_anchor.add(disclaimer_label)
+
+        version_label = UILabel(text="v0.1 DEV",
+                                font_size=16,
+                                font_name="CHAOS16",
+                                text_color=arcade.color.WHITE,
+                                width=300,
+                                align="center")
+        self.version_anchor.add(version_label)
+
+        start_btn_normal = arcade.load_texture("assets/textures/gui/start_button.png", hit_box_algorithm=arcade.hitbox.algo_bounding_box)
+        start_btn_hover = arcade.load_texture("assets/textures/gui/start_button_hover.png", hit_box_algorithm=arcade.hitbox.algo_bounding_box)
+        start_btn = UITextureButton(texture=start_btn_normal,
+                                 texture_hovered=start_btn_hover,
+                                 scale=5.0)
+        start_btn.on_click = lambda event: self.start_game()
+        self.buttons_layout.add(start_btn)
